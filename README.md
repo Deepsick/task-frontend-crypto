@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Withdrawal Page
 
-## Getting Started
+Next.js withdrawal page with focus on resilience, security, and clean architecture.
 
-First, run the development server:
+## Quick Start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000/withdraw
+npm test
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Form validation (amount > 0, required destination, confirmation checkbox)
+- Idempotency key for duplicate transaction protection
+- 409 Conflict handling with user-friendly messaging
+- Network error recovery with retry (preserves form data)
+- Double-submit protection
+- State restoration after reload (up to 5 minutes)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tech Stack
 
-## Learn More
+- Next.js 14 (App Router)
+- TypeScript
+- Zustand (state management)
+- Tailwind CSS
+- Jest + React Testing Library
 
-To learn more about Next.js, take a look at the following resources:
+## Project Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+├── app/withdraw/       # Withdraw page
+├── components/         # WithdrawForm component
+├── lib/api.ts          # API client with mock implementation
+├── store/              # Zustand store
+└── types/              # TypeScript types
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Key Decisions
 
-## Deploy on Vercel
+**Idempotency**: Generated client-side when form becomes valid. New key on retry to prevent duplicates.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Error Handling**: 409 conflicts show a warning without retry option (funds may have been withdrawn). Other errors allow retry.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**State Management**: Zustand keeps UI and API logic separate. Optional localStorage persistence for state restoration.
+
+**Security**: No tokens in localStorage. No unsafe HTML rendering. Input validation on client side.
+
+## Tests
+
+```bash
+npm test           # Run all tests
+npm run test:watch # Watch mode
+```
+
+Coverage:
+- Happy path submission
+- 409 conflict error handling  
+- Double-submit prevention
+- Form validation
+
+## Production Notes
+
+For real backend integration, update `src/lib/api.ts` with actual API endpoints. Authentication should use HTTP-only cookies or server-side sessions.
